@@ -4,7 +4,7 @@ window.SITE_CONFIG = {
   brandBottom: "MOOD",
 
   // Ник в Telegram без @ — сюда покупатель попадает по кнопке «Хочу»
-  telegram: "username",
+  telegram: "Grey_mox",
 
   currency: "₽",
 
