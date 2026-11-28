@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Silver Mood — украшения из серебра ручной работы</title>
+  <meta name="description" content="Украшения из серебра ручной работы. Выберите работу и напишите в Telegram.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Тема ставится до отрисовки, чтобы не было вспышки
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav__inner">
+      <a href="#top" class="logo" data-brand-letter>S</a>
+      <nav class="nav__links">
+        <a href="#top">Главная</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#about">О нас</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" aria-label="Сменить тему" title="Сменить тему"></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero__left">
+        <h1 class="display" data-brand-top>SILVER</h1>
+        <div class="hero__thumbs" id="heroThumbs"></div>
+        <p class="hero__text" id="heroText"></p>
+        <div class="display display--right" data-brand-bottom>MOOD</div>
+      </div>
+      <div class="hero__right" id="heroImage"></div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="wrap about__inner">
+        <div class="about__img" id="aboutImage"></div>
+        <div class="about__text">
+          <h2 class="title">ПРО</h2>
+          <p id="aboutText"></p>
+          <div class="about__bottom">
+            <h2 class="title">НАС</h2>
+            <a class="link-arrow" data-tg href="#">Написать <span class="arrow-box">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="new section--gray">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="title">НОВЫЕ РАБОТЫ</h2>
+          <div class="slider-btns">
+            <button class="arrow-box" id="prevBtn" aria-label="Назад">←</button>
+            <button class="arrow-box" id="nextBtn" aria-label="Вперёд">→</button>
+          </div>
+        </div>
+        <div class="slider" id="newSlider"></div>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog">
+      <div class="wrap">
+        <h2 class="title">КАТАЛОГ</h2>
+        <div class="chips" id="chips"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section class="how section--gray">
+      <div class="wrap">
+        <h2 class="title">КАК ЗАКАЗАТЬ</h2>
+        <ol class="steps">
+          <li><span>01</span><b>Выберите работу</b>Всё на сайте — в наличии, если не отмечено «Продано».</li>
+          <li><span>02</span><b>Нажмите «Хочу»</b>Откроется Telegram с уже готовым сообщением о выбранном украшении.</li>
+          <li><span>03</span><b>Договоримся</b>Обсудим размер, оплату и доставку прямо в переписке.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contacts">
+    <div class="wrap footer__inner">
+      <div class="display display--small" data-brand-full>SILVER MOOD</div>
+      <a class="btn btn--dark" data-tg href="#">Написать в Telegram</a>
+      <p class="footer__note">© <span id="year"></span> Украшения ручной работы</p>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__box" role="dialog" aria-modal="true">
+      <button class="modal__close" data-close aria-label="Закрыть">×</button>
+      <div class="modal__gallery">
+        <img id="modalImg" alt="">
+        <div class="modal__thumbs" id="modalThumbs"></div>
+      </div>
+      <div class="modal__info">
+        <p class="modal__cat" id="modalCat"></p>
+        <h3 id="modalTitle"></h3>
+        <p class="modal__price" id="modalPrice"></p>
+        <p class="modal__desc" id="modalDesc"></p>
+        <a class="btn btn--dark" id="modalBtn" target="_blank" rel="noopener">Хочу</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

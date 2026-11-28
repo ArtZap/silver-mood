@@ -1,0 +1,10 @@
+{
+  "products": [
+    { "id": "demo6", "title": "Серьги-капли", "price": 3200, "category": "Серьги", "description": "Демо-товар. Удалите его через бота: «📋 Мои работы».", "photos": ["images/demo-6.jpg"], "sold": false, "createdAt": 1764300006000 },
+    { "id": "demo5", "title": "Кольцо с гранатом", "price": 4500, "category": "Кольца", "description": "Демо-товар. Удалите его через бота: «📋 Мои работы».", "photos": ["images/demo-5.jpg"], "sold": false, "createdAt": 1764300005000 },
+    { "id": "demo4", "title": "Браслет «Волна»", "price": 5900, "category": "Браслеты", "description": "Демо-товар. Удалите его через бота: «📋 Мои работы».", "photos": ["images/demo-4.jpg"], "sold": false, "createdAt": 1764300004000 },
+    { "id": "demo3", "title": "Подвеска на цепочке", "price": 2800, "category": "Подвески", "description": "Демо-товар. Удалите его через бота: «📋 Мои работы».", "photos": ["images/demo-3.jpg"], "sold": false, "createdAt": 1764300003000 },
+    { "id": "demo2", "title": "Серьги-кольца", "price": 2400, "category": "Серьги", "description": "Демо-товар. Удалите его через бота: «📋 Мои работы».", "photos": ["images/demo-2.jpg"], "sold": true, "createdAt": 1764300002000 },
+    { "id": "demo1", "title": "Кольцо с камнем", "price": 3900, "category": "Кольца", "description": "Демо-товар. Удалите его через бота: «📋 Мои работы».", "photos": ["images/demo-1.jpg"], "sold": false, "createdAt": 1764300001000 }
+  ]
+}

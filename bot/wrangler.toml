@@ -1,0 +1,25 @@
+name = "silver-mood-bot"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Кто может управлять сайтом (Telegram ID через запятую). Свой ID можно добавить для проверки.
+OWNER_IDS = "1453529144,1489531149"
+# Репозиторий с сайтом: "логин/репозиторий"
+GITHUB_REPO = "ArtZap/silver-mood"
+GITHUB_BRANCH = "main"
+# Папка сайта внутри репозитория
+SITE_DIR = "docs"
+SITE_URL = "https://artzap.github.io/silver-mood/"
+CURRENCY = "₽"
+
+# Секреты (НЕ пишем сюда!) задаются командами:
+#   npx wrangler secret put BOT_TOKEN
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put WEBHOOK_SECRET
+
+[[d1_databases]]
+binding = "DB"
+database_name = "silver-mood-bot"
+database_id = "ВСТАВЬ_ID_ИЗ_wrangler_d1_create"
