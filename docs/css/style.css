@@ -159,6 +159,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; }
 .modal__info h3 { font-family: var(--display); font-weight: 500; font-size: 34px; margin: 0; line-height: 1.1; }
 .modal__cat { font-size: 12px; opacity: .55; margin: 0; }
 .modal__price { font-size: 22px; font-weight: 700; margin: 4px 0 8px; }
+.modal__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.modal__actions .btn { padding: 12px 24px; font-size: 15px; }
 .modal__desc { white-space: pre-line; margin: 0 0 16px; font-size: 15px; }
 
 /* Адаптив */

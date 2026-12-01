@@ -1,119 +1,104 @@
-# Silver Mood: сайт украшений + бот-админка
+# Silver Mood: сайт украшений + бот-админка (Cloudflare)
 
-- `docs/` — сайт (GitHub Pages). Товары лежат в `docs/data/products.json`, фото в `docs/images/`.
-- `bot/` — Telegram-бот на Cloudflare Workers. Друг шлёт боту фото с названием и ценой, бот коммитит их в репозиторий, и GitHub Pages обновляет сайт примерно за минуту.
+Всё работает на одном бесплатном Cloudflare Worker:
 
-Всё бесплатно: GitHub Pages + Cloudflare Workers (free) + D1 (free, хранит черновики).
+- `docs/` — сайт: вёрстка, стили, скрипт, иконки.
+- `bot/` — воркер: Telegram-бот, API каталога `/api/products`, фото `/img/…` и превью ссылок для Telegram.
+- **D1** хранит работы и черновики бота, **KV** хранит фото.
+- `yandex/` — запасной вариант на Yandex Cloud, если сайт будет плохо открываться в России.
 
-```
-Друг → бот в Telegram → Cloudflare Worker → GitHub API (1 коммит) → GitHub Pages
-```
+Управлять ботом могут только ID из `OWNER_IDS` в `bot/wrangler.toml`.
 
-Управлять ботом могут только ID из `OWNER_IDS`. Остальным бот отвечает ссылкой на сайт.
-
----
-
-## Запуск (один раз, ~20 минут)
-
-### 1. Репозиторий и сайт
-
-1. Создай на GitHub **публичный** репозиторий `silver-mood` (на бесплатном аккаунте Pages работает только для публичных).
-2. Залей туда проект:
-   ```bash
-   cd silver-mood
-   git init && git add . && git commit -m "init"
-   git branch -M main
-   git remote add origin git@github.com:ArtZap/silver-mood.git
-   git push -u origin main
-   ```
-3. В репозитории открой **Settings → Pages → Build and deployment**: Source — *Deploy from a branch*, Branch — `main`, папка — `/docs`. Save.
-4. В `docs/js/config.js` пропиши **ник друга в Telegram** (`telegram: "nickname"` без @), валюту и тексты. Закоммить.
-
-Через минуту сайт будет по адресу `https://artzap.github.io/silver-mood/`.
-
-### 2. Токен GitHub для бота
-
-GitHub → аватар → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**:
-- Repository access: **Only select repositories** → `silver-mood`
-- Permissions → Repository permissions → **Contents: Read and write**
-- Expiration — максимальный срок. Поставь себе напоминание его продлить: когда токен истечёт, бот начнёт писать ошибку.
-
-Скопируй токен, он понадобится на шаге 3.
-
-### 3. Бот на Cloudflare
-
-Зарегистрируйся на https://dash.cloudflare.com (бесплатно, без карты). Дальше:
-
-```bash
-cd bot
-npm install
-npx wrangler login                        # откроется браузер
-
-npx wrangler d1 create silver-mood-bot    # выведет database_id
-```
-
-Открой `bot/wrangler.toml`:
-- вставь `database_id`;
-- проверь `GITHUB_REPO` и `SITE_URL` (если репозиторий называется иначе);
-- `OWNER_IDS` — уже стоят ID друга и твой.
-
-Секреты (в файлы их не пишем никогда):
-
-```bash
-npx wrangler secret put BOT_TOKEN         # токен от @BotFather
-npx wrangler secret put GITHUB_TOKEN      # токен из шага 2
-openssl rand -hex 24                      # придумает секрет вебхука, скопируй
-npx wrangler secret put WEBHOOK_SECRET    # вставь его
-
-npx wrangler deploy                       # выведет адрес вида https://silver-mood-bot.<ты>.workers.dev
-```
-
-Подключи бота к Telegram, открыв в браузере:
-
-```
-https://silver-mood-bot.<ты>.workers.dev/setup?key=<WEBHOOK_SECRET>
-```
-
-Если в ответе `"webhook": true`, всё работает. Таблицы в D1 бот создаст сам.
-
-### 4. Передать другу
-
-Друг открывает бота и жмёт **Start**. Бот сам покажет кнопки и подсказку. Текст для друга:
-
-> Чтобы добавить работу: пришли боту фото (можно несколько сразу), в подписи — название и цену, например
-> «Серьги с камнем
-> 700»
-> и нажми «✅ Опубликовать». Через минуту работа будет на сайте.
-> Отметить «продано», поменять цену или удалить — кнопка «📋 Мои работы».
-
-Шесть демо-товаров на сайте — заглушки. Друг может удалить их через «📋 Мои работы», или просто очисти `docs/data/products.json` до `{"products": []}` и удали `docs/images/demo-*`.
+Сайт: https://silver-mood.zarchy888.workers.dev · Бот: @jewelers_apprentice_bot
 
 ---
 
-## Что умеет бот
+## Что умеет
+
+**Сайт**
+- каталог с фильтром по категориям, «Новые работы», карточка работы со всеми фото;
+- кнопка «Хочу» открывает Telegram @Grey_mox с готовым сообщением о выбранной вещи;
+- кнопка «Поделиться» в карточке: на телефоне открывает системное меню, на компьютере копирует ссылку;
+- ссылка на конкретную работу (`…/?p=<id>`) сразу открывает её карточку;
+- **превью в Telegram**: ссылка на сайт приходит карточкой с фото последней работы, а ссылка на работу — с её фото, названием и ценой;
+- светлая и тёмная тема;
+- Яндекс Метрика (если указан номер счётчика) с целью `want` на кнопке «Хочу».
+
+**Бот**
 
 | Действие | Как |
 |---|---|
 | Добавить работу | фото (1–10, можно альбомом) + подпись «название, цена» → ✅ Опубликовать |
-| Исправить перед публикацией | просто отправить новое сообщение с названием/ценой, дослать фото |
-| Категория | угадывается по названию (кольцо, серьги, подвеска, браслет), можно выбрать кнопкой |
+| Исправить перед публикацией | отправить новое сообщение с названием и ценой или дослать фото |
 | Продано / снова в наличии | 📋 Мои работы → работа → 🏷 Продано |
 | Цена, название, категория | 📋 Мои работы → работа → 💰 / ✏️ / 📂 |
-| Удалить | 📋 Мои работы → работа → 🗑 (фото тоже удаляются из репозитория) |
+| Ссылка для покупателя | 📋 Мои работы → работа → 🔗 Ссылка для отправки (приходит с превью, её можно сразу переслать) |
+| Удалить | 📋 Мои работы → работа → 🗑 |
+| Резервная копия | /backup — бот присылает JSON-файл со всеми работами |
 
-Цену понимает в форматах `700`, `1 500`, `1500 ₽`, `Кольцо — 3500р`, `договорная`.
+---
+
+## Обновление уже работающего сайта
+
+1. Скопируй из архива поверх своей папки:
+   - `bot/src/` (целиком, там появился новый файл `store.js`), `bot/test/`, `bot/package.json`;
+   - `bot/wrangler.toml` — в нём уже твои ID базы и хранилища, добавилась строка `run_worker_first`;
+   - `docs/index.html`, `docs/css/style.css`, `docs/js/app.js`, `docs/js/config.js` (ник @Grey_mox уже вписан).
+2. Задеплой:
+   ```bash
+   cd bot
+   npx wrangler deploy
+   ```
+3. Обнови список команд бота (появилась /backup): открой
+   `https://silver-mood.zarchy888.workers.dev/setup?key=<WEBHOOK_SECRET>`.
+
+Работы друга не пропадут: таблицы в D1 и ключи в KV те же, что и в первой версии.
+
+### Яндекс Метрика (по желанию)
+
+1. Открой https://metrika.yandex.ru → **Добавить счётчик**, адрес сайта `silver-mood.zarchy888.workers.dev`, включи **Вебвизор** по желанию и нажми **Создать**.
+2. Номер счётчика (8–9 цифр) впиши в `docs/js/config.js` в поле `metrikaId: "98765432"`.
+3. В Метрике: **Цели → Добавить цель → JavaScript-событие**, идентификатор `want`. Так в отчётах будет видно, сколько раз нажимали «Хочу».
+4. Выполни `npx wrangler deploy` из папки `bot`.
+
+### Как проверить превью
+
+Отправь в любой чат Telegram ссылку на сайт и ссылку на работу из кнопки «🔗 Ссылка для отправки». Если превью не появилось или осталось старым, Telegram кэширует его: отправь ссылку в @WebpageBot, и он обновит превью.
+
+---
+
+## Первый запуск с нуля
+
+Нужен Node.js 18+ и аккаунт на https://dash.cloudflare.com (бесплатно, без карты).
+
+```bash
+cd bot
+npm install
+npx wrangler login
+npx wrangler d1 create silver-mood            # ID → database_id в wrangler.toml
+npx wrangler kv namespace create IMAGES       # ID → id в wrangler.toml
+npx wrangler deploy
+npx wrangler secret put BOT_TOKEN             # токен от @BotFather
+openssl rand -hex 24                          # придумает секрет вебхука
+npx wrangler secret put WEBHOOK_SECRET
+```
+
+Затем открой `https://<воркер>.workers.dev/setup?key=<WEBHOOK_SECRET>`. Команды вводи по одной: `login` и `secret put` ждут ввода.
+
+---
 
 ## Разработка
 
 ```bash
-cd bot && npm test     # прогон бота на подменённых Telegram/GitHub/D1
-npx wrangler tail      # живые логи воркера
+cd bot
+npm test             # прогон бота и превью на подменённых Telegram/D1/KV
+npx wrangler dev     # локально: сайт + API на http://localhost:8787
+npx wrangler tail    # живые логи задеплоенного воркера
 ```
-
-Сайт локально: `cd docs && python3 -m http.server`, затем открыть http://localhost:8000
 
 ## Если что-то не так
 
-- **Бот молчит** — открой `/setup?key=...` ещё раз и посмотри логи через `npx wrangler tail`.
-- **«GitHub … 401/403»** — токен истёк или у него нет прав *Contents: Read and write* на этот репозиторий. Создай новый и выполни `npx wrangler secret put GITHUB_TOKEN`.
-- **Работа не появилась на сайте** — проверь вкладку *Actions* в репозитории: там видно сборку Pages.
+- **Бот молчит:** открой `/setup?key=...` ещё раз и посмотри логи через `npx wrangler tail`.
+- **На сайте пусто:** открой `/api/products`, там должен быть список работ.
+- **Ссылка без превью:** проверь через @WebpageBot. Учти, что превью собирают серверы Telegram, а не телефон, поэтому от блокировок в России оно не зависит.
+- **В России не грузятся фото:** это замедление Cloudflare провайдерами, переходи на вариант из `yandex/`.

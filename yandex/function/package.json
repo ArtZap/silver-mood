@@ -1,0 +1,8 @@
+{
+  "name": "silver-mood-function",
+  "private": true,
+  "description": "Telegram-бот Silver Mood для Yandex Cloud Functions (без зависимостей)",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

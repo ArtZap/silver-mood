@@ -6,8 +6,21 @@
 
   const tgLink = (text) =>
     `https://t.me/${cfg.telegram}` + (text ? `?text=${encodeURIComponent(text)}` : "");
+  const productLink = (p) => `${location.origin}${location.pathname}?p=${encodeURIComponent(p.id)}`;
   const wantText = (p) =>
-    `Здравствуйте! Хочу «${p.title}»` + (p.price != null ? ` за ${fmtPrice(p.price)}` : "") + `. Ещё в наличии?\n${location.origin}${location.pathname}#p-${p.id}`;
+    `Здравствуйте! Хочу «${p.title}»` + (p.price != null ? ` за ${fmtPrice(p.price)}` : "") + `. Ещё в наличии?\n${productLink(p)}`;
+
+  // Яндекс Метрика (включается, если в config.js указан metrikaId)
+  const MID = Number(cfg.metrikaId) || 0;
+  const ym = (...args) => { if (MID && window.ym) window.ym(MID, ...args); };
+  if (MID) {
+    (function (m, e, t, r, i, k, a) {
+      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+      m[i].l = 1 * new Date();
+      k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+    })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+    window.ym(MID, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+  }
 
   // Переключение темы
   const themeBtn = $("#themeToggle");
@@ -47,7 +60,7 @@
       <div class="card__row">
         <div><p class="card__title">${esc(p.title)}</p><p class="card__price">${fmtPrice(p.price)}</p></div>
         ${p.sold ? '<span class="btn" aria-disabled="true">Продано</span>'
-                 : `<a class="btn" href="${tgLink(wantText(p))}" target="_blank" rel="noopener">Хочу</a>`}
+                 : `<a class="btn" data-want="${esc(p.id)}" href="${tgLink(wantText(p))}" target="_blank" rel="noopener">Хочу</a>`}
       </div>
     </article>`;
 
@@ -96,11 +109,30 @@
     const btn = $("#modalBtn");
     btn.href = tgLink(p.sold ? `Здравствуйте! Видел(а) у вас «${p.title}». Можно сделать похожее?` : wantText(p));
     btn.textContent = p.sold ? "Хочу похожее" : "Хочу";
+    btn.dataset.want = p.id;
+    $("#modalShare").onclick = () => share(p);
     show(0);
     modal.hidden = false;
     document.body.style.overflow = "hidden";
+    history.replaceState(null, "", `?p=${encodeURIComponent(p.id)}`);
+    ym("hit", productLink(p), { title: p.title });
   }
-  const closeModal = () => { modal.hidden = true; document.body.style.overflow = ""; };
+  const closeModal = () => {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    history.replaceState(null, "", location.pathname);
+  };
+
+  async function share(p) {
+    const url = productLink(p);
+    try {
+      if (navigator.share) return await navigator.share({ title: p.title, url });
+      await navigator.clipboard.writeText(url);
+      $("#modalShare").textContent = "Ссылка скопирована ✓";
+      setTimeout(() => ($("#modalShare").textContent = "Поделиться"), 2000);
+    } catch (e) { /* пользователь закрыл окно «Поделиться» */ }
+  }
 
   document.addEventListener("click", (e) => {
     const open = e.target.closest("[data-open]");
@@ -108,6 +140,11 @@
     const chip = e.target.closest("[data-chip]");
     if (chip) { filter = chip.dataset.chip; renderCatalog(); }
     if (e.target.closest("[data-close]")) closeModal();
+    const want = e.target.closest("[data-want]");
+    if (want) {
+      const p = products.find((x) => x.id === want.dataset.want);
+      ym("reachGoal", "want", { title: p?.title });
+    }
   });
   document.addEventListener("keydown", (e) => e.key === "Escape" && closeModal());
 
@@ -116,14 +153,13 @@
   $("#prevBtn").onclick = () => slider.scrollBy({ left: -step(), behavior: "smooth" });
   $("#nextBtn").onclick = () => slider.scrollBy({ left: step(), behavior: "smooth" });
 
-  // ?t= — чтобы новые работы появлялись сразу, а не через 10 минут кэша
-  fetch(`data/products.json?t=${Date.now()}`)
+  fetch("api/products", { cache: "no-store" })
     .then((r) => r.json())
     .then((data) => {
       products = (data.products || data).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       renderHero(); renderNew(); renderCatalog();
-      const hash = location.hash.match(/^#p-(.+)/);
-      if (hash) openProduct(hash[1]);
+      const fromLink = new URLSearchParams(location.search).get("p") || (location.hash.match(/^#p-(.+)/) || [])[1];
+      if (fromLink) openProduct(fromLink);
     })
     .catch(() => { renderHero(); renderNew(); renderCatalog(); });
 })();

@@ -1,25 +1,29 @@
-name = "silver-mood-bot"
+name = "silver-mood"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
-compatibility_flags = ["nodejs_compat"]
+
+# Сайт (папка docs) отдаётся этим же воркером.
+# run_worker_first: главную страницу сначала обрабатывает воркер — он добавляет превью для Telegram.
+[assets]
+directory = "../docs"
+binding = "ASSETS"
+run_worker_first = ["/", "/index.html"]
 
 [vars]
-# Кто может управлять сайтом (Telegram ID через запятую). Свой ID можно добавить для проверки.
+# Кто может управлять сайтом через бота (Telegram ID через запятую)
 OWNER_IDS = "1453529144,1489531149"
-# Репозиторий с сайтом: "логин/репозиторий"
-GITHUB_REPO = "ArtZap/silver-mood"
-GITHUB_BRANCH = "main"
-# Папка сайта внутри репозитория
-SITE_DIR = "docs"
-SITE_URL = "https://artzap.github.io/silver-mood/"
 CURRENCY = "₽"
+# SITE_URL можно не задавать — возьмётся адрес воркера.
 
-# Секреты (НЕ пишем сюда!) задаются командами:
+# Секреты (НЕ пишем сюда!):
 #   npx wrangler secret put BOT_TOKEN
-#   npx wrangler secret put GITHUB_TOKEN
 #   npx wrangler secret put WEBHOOK_SECRET
 
 [[d1_databases]]
 binding = "DB"
-database_name = "silver-mood-bot"
-database_id = "ВСТАВЬ_ID_ИЗ_wrangler_d1_create"
+database_name = "silver-mood"
+database_id = "e48efbff-c6e5-4656-8165-17823c5807dd"
+
+[[kv_namespaces]]
+binding = "IMAGES"
+id = "8cfe2bb83b4449ee9fa4adaccc007794"
